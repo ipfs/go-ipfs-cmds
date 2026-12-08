@@ -144,8 +144,13 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// write before completing reading.
 	// FIXME: https://github.com/ipfs/go-ipfs/issues/5168
 	// FIXME: https://github.com/golang/go/issues/15527
+	//
+	// Only for HTTP/1.x. An HTTP/2 stream carries both directions at once,
+	// so nothing has to be closed, and "Connection: close" on an HTTP/2
+	// response makes Go's server send a GOAWAY for the whole connection,
+	// which the client shares with all of its other requests.
 	var bodyEOFChan chan struct{}
-	if r.Body != http.NoBody {
+	if r.Body != http.NoBody && r.ProtoMajor < 2 {
 		bodyEOFChan = make(chan struct{})
 		var once sync.Once
 		bw := bodyWrapper{
