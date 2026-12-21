@@ -66,6 +66,10 @@ func TestOptionValidation(t *testing.T) {
 			opts:            map[string]any{"beep": ":)"},
 			NewRequestError: `could not convert value ":)" to type "int" (for option "-beep")`,
 		},
+		{
+			opts:            map[string]any{"beep": nil},
+			NewRequestError: `option "beep" should be type "int", but got nil`,
+		},
 	}
 
 	for i, tc := range tcs {
