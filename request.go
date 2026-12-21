@@ -128,6 +128,10 @@ func checkAndConvertOptions(root *Command, opts OptMap, path []string) (OptMap, 
 			continue
 		}
 
+		if v == nil {
+			return options, fmt.Errorf("option %q should be type %q, but got nil", k, opt.Type().String())
+		}
+
 		kind := reflect.TypeOf(v).Kind()
 		if kind != opt.Type() {
 			if opt.Type() == Strings {
